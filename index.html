@@ -3,6 +3,14 @@
 <title>Dream Timer</title>
 <meta name="claude:search" content="A countdown timer with hours, minutes and seconds boxes set over animated 3D scenes: a cozy room with a sleeping cat, a sunset beach with a crab, a moonlit campfire with a tiger and a snow cabin with a polar bear. Soothing synthesized ringtones with preview; the animal wakes and roams until the alarm is dismissed. Like a sleep timer or Pomodoro timer.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11111f">
+<meta name="description" content="A relaxing countdown timer with animated 3D scenes and soothing alarm sounds.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/dream-timer.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dream Timer">
+
 <style>
 :root{--bg:rgba(14,16,28,.74);--fg:#eef0f8;--ac:#ffb86b;color-scheme:dark;box-sizing:border-box}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:rgba(255,255,255,.8);--fg:#1c2033;color-scheme:light}}
@@ -240,4 +248,11 @@ const clock=new T.Clock(),look=new T.Vector3();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  updA(A,dt,t);TH.upd&&TH.upd(t,dt);
  cam.position.set(TH.cam[0]+Math.sin(t*.15)*.7,TH.cam[1]+Math.sin(t*.1)*.12,TH.cam[2]);look.set(...TH.look);cam.lookAt(look);R.render(scene,cam)})();
-</script></body></html>
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => console.error('Service worker registration failed:', error));
+  });
+}
+</script>
+</body></html>
