@@ -235,12 +235,14 @@ function show(x){H.value=pad(Math.floor(x/3600));M.value=pad(Math.floor(x%3600/6
 const lock=b=>[H,M,S].forEach(i=>i.disabled=b);
 [H,M,S].forEach((i,n)=>{i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'');paused=0;go.textContent='Start'});i.addEventListener('focus',()=>i.select());i.addEventListener('blur',()=>{let v=Math.min(+i.value||0,n?59:99);i.value=pad(v)})});
 go.onclick=()=>{ac();if(ringing)return;stopLoop();
- if(!run){let rem=paused>0?paused:val();if(rem<=0)return;if(!paused)setT=rem;end=Date.now()+rem*1000;run=true;paused=0;lock(true);go.textContent='Pause'}
- else{run=false;paused=Math.max(1,Math.ceil((end-Date.now())/1000));go.textContent='Resume'}};
-$('rs').onclick=()=>{if(ringing)return;run=false;paused=0;lock(false);go.textContent='Start';if(setT)show(setT)};
+ if(!run){let rem=paused>0?paused:val();if(rem<=0)return;if(!paused)setT=rem;
+ if(window.AndroidDreamTimer&&!AndroidDreamTimer.schedule(rem*1000,$('rt').value))return;
+ end=Date.now()+rem*1000;run=true;paused=0;lock(true);go.textContent='Pause'}
+ else{run=false;if(window.AndroidDreamTimer)AndroidDreamTimer.cancel();paused=Math.max(1,Math.ceil((end-Date.now())/1000));go.textContent='Resume'}};
+$('rs').onclick=()=>{if(ringing)return;if(window.AndroidDreamTimer)AndroidDreamTimer.cancel();run=false;paused=0;lock(false);go.textContent='Start';if(setT)show(setT)};
 setInterval(()=>{if(!run)return;const rem=Math.max(0,Math.ceil((end-Date.now())/1000));show(rem);if(rem<=0)finish()},100);
-function finish(){run=false;ringing=true;show(0);lock(true);go.disabled=true;$('dm').hidden=false;$('pv').disabled=true;startLoop($('rt').value);A.state='wake';pick(A)}
-$('dm').onclick=()=>{ringing=false;stopLoop();A.state='return';A.wp=A.home.clone();$('dm').hidden=true;go.disabled=false;go.textContent='Start';$('pv').disabled=false;lock(false);show(setT)};
+function finish(){run=false;ringing=true;show(0);lock(true);go.disabled=true;$('dm').hidden=false;$('pv').disabled=true;if(!window.AndroidDreamTimer)startLoop($('rt').value);A.state='wake';pick(A)}
+$('dm').onclick=()=>{ringing=false;if(window.AndroidDreamTimer)AndroidDreamTimer.dismiss();else stopLoop();A.state='return';A.wp=A.home.clone();$('dm').hidden=true;go.disabled=false;go.textContent='Start';$('pv').disabled=false;lock(false);show(setT)};
 
 /* ---------- LOOP ---------- */
 load('room');
