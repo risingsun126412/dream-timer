@@ -40,14 +40,9 @@ public final class AlarmScheduler {
     public static void restore(Context c) {
         long at = c.getSharedPreferences(PREFS, 0).getLong("at", 0);
         if (at <= 0) return;
-        if (at <= System.currentTimeMillis()) {
-            Intent s = new Intent(c, AlarmService.class).setAction(AlarmService.ACTION_RING);
-            s.putExtra("ringtone", c.getSharedPreferences(PREFS, 0).getString("ringtone", "chime"));
-            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s); else c.startService(s);
-            clear(c);
-        } else {
-            schedule(c, at - System.currentTimeMillis(),
-                c.getSharedPreferences(PREFS, 0).getString("ringtone", "chime"));
-        }
+        String ringtone = c.getSharedPreferences(PREFS, 0).getString("ringtone", "chime");
+        // Reschedule through AlarmManager rather than starting a foreground service
+        // directly from BOOT_COMPLETED, which newer Android versions restrict.
+        schedule(c, Math.max(1000L, at - System.currentTimeMillis()), ringtone);
     }
 }
