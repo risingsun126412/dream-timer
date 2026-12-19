@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Dream Timer",
+  "short_name": "Dream Timer",
+  "description": "A relaxing countdown timer with animated 3D scenes and soothing alarm sounds.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#11111f",
+  "theme_color": "#11111f",
+  "icons": [
+    {
+      "src": "./icons/dream-timer.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
